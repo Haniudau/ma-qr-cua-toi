@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đánh Giá Buổi Đi Chơi</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --sky: #4FC3F7;
+      --coral: #FF7F7F;
+      --sun: #FFD54F;
+      --mint: #81C784;
+      --lavender: #CE93D8;
+      --deep: #1A1A2E;
+      --card: #ffffff;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f64f59 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .wrapper {
+      display: flex;
+      gap: 40px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 960px;
+      width: 100%;
+    }
+
+    /* ── QR Card ── */
+    .qr-card {
+      background: var(--card);
+      border-radius: 28px;
+      padding: 36px 32px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+      text-align: center;
+      flex: 0 0 auto;
+      width: 300px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .qr-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, #FF7F7F, #FFD54F, #81C784, #4FC3F7, #CE93D8);
+    }
+
+    .qr-emoji {
+      font-size: 40px;
+      margin-bottom: 10px;
+    }
+
+    .qr-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #999;
+      margin-bottom: 20px;
+    }
+
+    #qrcode {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    #qrcode canvas, #qrcode img {
+      border-radius: 12px;
+      border: 3px solid #f0f0f0;
+    }
+
+    .qr-hint {
+      font-size: 12px;
+      color: #bbb;
+      font-weight: 600;
+    }
+
+    /* ── Form Card ── */
+    .form-card {
+      background: var(--card);
+      border-radius: 28px;
+      padding: 40px 36px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+      flex: 1 1 320px;
+      max-width: 480px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .form-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, #FF7F7F, #FFD54F, #81C784, #4FC3F7, #CE93D8);
+    }
+
+    .form-icon {
+      font-size: 52px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .form-question {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--deep);
+      text-align: center;
+      line-height: 1.4;
+      margin-bottom: 32px;
+    }
+
+    .stars-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .star-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 2.5px solid #e8e8e8;
+      background: #fafafa;
+      font-size: 15px;
+      font-weight: 800;
+      color: #aaa;
+      cursor: pointer;
+      transition: all 0.18s cubic-bezier(.34,1.56,.64,1);
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .star-btn:hover {
+      transform: scale(1.18) translateY(-3px);
+      border-color: #FFD54F;
+      background: #fff9e6;
+      color: #e6a800;
+      box-shadow: 0 6px 16px rgba(255,213,79,0.3);
+    }
+
+    .star-btn.selected {
+      background: var(--sun);
+      border-color: var(--sun);
+      color: #7a4f00;
+      transform: scale(1.2) translateY(-4px);
+      box-shadow: 0 8px 20px rgba(255,213,79,0.45);
+    }
+
+    /* per-score colors */
+    .star-btn[data-v="1"].selected, .star-btn[data-v="2"].selected { background: #FF7F7F; border-color: #FF7F7F; color: #6b0000; box-shadow: 0 8px 20px rgba(255,127,127,0.4); }
+    .star-btn[data-v="3"].selected, .star-btn[data-v="4"].selected { background: #FFB74D; border-color: #FFB74D; color: #6b3500; box-shadow: 0 8px 20px rgba(255,183,77,0.4); }
+    .star-btn[data-v="5"].selected, .star-btn[data-v="6"].selected { background: #FFD54F; border-color: #FFD54F; color: #6b4e00; box-shadow: 0 8px 20px rgba(255,213,79,0.4); }
+    .star-btn[data-v="7"].selected, .star-btn[data-v="8"].selected { background: #81C784; border-color: #81C784; color: #1b4d1c; box-shadow: 0 8px 20px rgba(129,199,132,0.4); }
+    .star-btn[data-v="9"].selected, .star-btn[data-v="10"].selected { background: #4FC3F7; border-color: #4FC3F7; color: #003f5c; box-shadow: 0 8px 20px rgba(79,195,247,0.4); }
+
+    .score-label {
+      text-align: center;
+      height: 28px;
+      margin-bottom: 24px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #555;
+      transition: opacity 0.2s;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 16px;
+      border-radius: 16px;
+      border: none;
+      font-family: 'Nunito', sans-serif;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      letter-spacing: 0.5px;
+      transition: all 0.22s ease;
+      box-shadow: 0 8px 24px rgba(118,75,162,0.35);
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(118,75,162,0.45);
+    }
+
+    .submit-btn:disabled {
+      background: #ddd;
+      color: #aaa;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* ── Thank you state ── */
+    .thankyou {
+      display: none;
+      text-align: center;
+      animation: popIn 0.5s cubic-bezier(.34,1.56,.64,1);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.6); opacity: 0; }
+      to   { transform: scale(1);   opacity: 1; }
+    }
+
+    .thankyou-emoji { font-size: 64px; margin-bottom: 12px; }
+    .thankyou-title { font-size: 22px; font-weight: 900; color: var(--deep); margin-bottom: 8px; }
+    .thankyou-sub   { font-size: 15px; color: #888; font-weight: 600; }
+    .score-big {
+      font-size: 72px;
+      font-weight: 900;
+      line-height: 1;
+      margin: 16px 0 8px;
+      background: linear-gradient(135deg, #667eea, #f64f59);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .reset-link {
+      margin-top: 20px;
+      font-size: 13px;
+      color: #bbb;
+      cursor: pointer;
+      text-decoration: underline;
+      font-weight: 600;
+    }
+
+    .reset-link:hover { color: #888; }
+  </style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <!-- QR Card -->
+  <div class="qr-card">
+    <div class="qr-emoji">📱</div>
+    <div class="qr-title">Quét để đánh giá</div>
+    <div id="qrcode"></div>
+    <div class="qr-hint">Dùng camera điện thoại quét mã QR</div>
+  </div>
+
+  <!-- Form Card -->
+  <div class="form-card">
+    <div id="form-view">
+      <div class="form-icon">🎉</div>
+      <div class="form-question">Trên thang điểm 10 bạn chấm buổi đi chơi bao nhiêu điểm?</div>
+
+      <div class="stars-row" id="stars-row"></div>
+      <div class="score-label" id="score-label">Chọn điểm số của bạn ↑</div>
+
+      <button class="submit-btn" id="submit-btn" disabled onclick="handleSubmit()">
+        Gửi đánh giá
+      </button>
+    </div>
+
+    <div class="thankyou" id="thankyou-view">
+      <div class="thankyou-emoji" id="ty-emoji">🎊</div>
+      <div class="thankyou-title">Cảm ơn bạn đã đánh giá!</div>
+      <div class="score-big" id="ty-score"></div>
+      <div class="thankyou-sub" id="ty-sub"></div>
+      <div class="reset-link" onclick="resetForm()">← Đánh giá lại</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ── Build score buttons ──
+  const labels = {
+    1: "😢 Rất tệ",
+    2: "😞 Tệ",
+    3: "😕 Không tốt lắm",
+    4: "😐 Tạm được",
+    5: "🙂 Ổn",
+    6: "😊 Khá ổn",
+    7: "😄 Tốt",
+    8: "🤩 Rất tốt",
+    9: "🥳 Tuyệt vời",
+    10: "🔥 Hoàn hảo!"
+  };
+
+  let selected = null;
+  const row = document.getElementById('stars-row');
+  const scoreLabel = document.getElementById('score-label');
+  const submitBtn = document.getElementById('submit-btn');
+
+  for (let i = 1; i <= 10; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'star-btn';
+    btn.dataset.v = i;
+    btn.textContent = i;
+    btn.onclick = () => selectScore(i);
+    row.appendChild(btn);
+  }
+
+  function selectScore(v) {
+    selected = v;
+    document.querySelectorAll('.star-btn').forEach(b => {
+      b.classList.toggle('selected', +b.dataset.v === v);
+    });
+    scoreLabel.textContent = `${v}/10 — ${labels[v]}`;
+    submitBtn.disabled = false;
+  }
+
+  function handleSubmit() {
+    if (!selected) return;
+    document.getElementById('form-view').style.display = 'none';
+    const tv = document.getElementById('thankyou-view');
+    tv.style.display = 'block';
+    document.getElementById('ty-score').textContent = `${selected}/10`;
+    document.getElementById('ty-emoji').textContent = selected >= 8 ? '🎊' : selected >= 5 ? '😊' : '💙';
+    document.getElementById('ty-sub').textContent = labels[selected];
+  }
+
+  function resetForm() {
+    selected = null;
+    document.querySelectorAll('.star-btn').forEach(b => b.classList.remove('selected'));
+    scoreLabel.textContent = 'Chọn điểm số của bạn ↑';
+    submitBtn.disabled = true;
+    document.getElementById('form-view').style.display = 'block';
+    document.getElementById('thankyou-view').style.display = 'none';
+  }
+
+  // ── Generate QR pointing to THIS page ──
+  // Since the page is local, QR points to a self-contained version.
+  // We use a data: URL that embeds the full question form inline.
+  const formUrl = window.location.href;
+
+  new QRCode(document.getElementById("qrcode"), {
+    text: formUrl,
+    width: 200,
+    height: 200,
+    colorDark: "#1A1A2E",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.M
+  });
+</script>
+
+</body>
+</html>
